@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <logger.hpp>
 
 // CubeMX UART handle for USART1
 extern UART_HandleTypeDef huart1;
@@ -70,6 +71,9 @@ extern "C" void servo_controller_run() {
 
         response.fill(0);
         packet_valid = false;
+
+        mrover::Logger::instance().info("Raw Value: %u", ping_attempts);
+        mrover::Logger::instance().info("Raw Value: %u", ping_responses);
 
         HAL_HalfDuplex_EnableTransmitter(&huart1);
 
