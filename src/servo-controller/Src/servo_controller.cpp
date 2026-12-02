@@ -3,10 +3,15 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
+
 #include <logger.hpp>
+#include <serial/uart.hpp>
 
 // CubeMX UART handle for USART1
 extern UART_HandleTypeDef huart1;
+// CubeMX UART handle for LPUART1 (logging)
+extern UART_HandleTypeDef hlpuart1;
 
 namespace {
 
@@ -32,6 +37,8 @@ uint16_t update_crc(uint16_t crc_accum, const uint8_t* data, std::size_t size) {
 }
 
 }  // namespace
+
+std::optional<mrover::UART> lpuart;
 
 volatile HAL_StatusTypeDef tx_result = HAL_OK;
 volatile HAL_StatusTypeDef rx_result = HAL_OK;
@@ -65,6 +72,12 @@ extern "C" void servo_controller_run() {
 
     // Reserve 14 bytes for status packet
     std::array<uint8_t, 14> response{};
+
+
+    // initialize logger
+    
+    lpuart.emplace(&hlpuart1);
+    mrover::Logger::init(&lpuart.value());
 
     while (true) {
         ping_attempts = ping_attempts + 1;
